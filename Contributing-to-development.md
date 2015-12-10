@@ -1,3 +1,6 @@
+If you are interested in contributing to development feel free to submit a pull request or contact us to discuss. If you plan to contribute a new `stan_*` modeling function please see the guidelines below.
+
+
 ### Guidelines for contributing a new modeling function:
 
   1. The stan\_* (e.g. `stan_glm`) wrapper function should take (almost) all of the same arguments as the function it emulates (e.g. `glm`) but unnecessary arguments can be dropped. The likelihood of the data must be the same in both cases.
