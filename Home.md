@@ -1,10 +1,19 @@
 This is the wiki for the **rstanarm** R package.
 
-### Description
+### About
 
-An appendage to the **rstan** package that enables some of the most common applied regression models to be estimated using Markov Chain Monte Carlo, variational approximations to the posterior distribution, or optimization. The **rstanarm** package allows these models to be specified using the customary R modeling syntax (e.g., like that of `glm` with a `formula` and a `data.frame`). [[Read more...|Description]]
+* **Description**
 
+    **rstanarm** estimates pre-compiled regression models using the [**rstan**](https://github.com/stan-dev/rstan) package, which provides the R interface to the [Stan C++ library](https://github.com/stan-dev/stan) for Bayesian estimation. Users specify models via the customary R syntax with a `formula` and `data.frame` plus some additional arguments for priors. ([[Continue reading...|Description]])
 
+* **Estimation algorithms**
+
+   The modeling functions in the **rstanarm** package take an algorithm argument that can be one `sampling` (Markov Chain Monte Carlo), `meanfield` (Mean-field variational inference), `fullrank` (Full-rank variational inference), or `optimizing` (LBGFS optimization). ([[Continue reading...|Estimation algorithms]])
+
+* **Modeling functions**
+
+   [[Overview of modeling functions|Modeling functions]]
+   
 
 ### Installation
 For installation instructions see the [README](https://github.com/stan-dev/rstanarm/blob/master/README.md).
