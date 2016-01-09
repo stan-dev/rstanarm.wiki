@@ -5,6 +5,7 @@ This is the wiki for the **rstanarm** R package.
 An appendage to the **rstan** package that enables some of the most common applied regression models to be estimated using Markov Chain Monte Carlo, variational approximations to the posterior distribution, or optimization. The **rstanarm** package allows these models to be specified using the customary R modeling syntax (e.g., like that of `glm` with a `formula` and a `data.frame`). [[Read more...|Description]]
 
 
+
 ### Installation
 For installation instructions see the [README](https://github.com/stan-dev/rstanarm/blob/master/README.md).
 
