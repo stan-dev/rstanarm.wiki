@@ -1,4 +1,4 @@
-# **rstanarm** wiki
+Welcome to the **rstanarm** Wiki.
 
 ### Installation
 
