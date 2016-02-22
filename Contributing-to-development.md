@@ -1,4 +1,4 @@
-If you are interested in contributing to development feel free to submit a pull request and/or contact us to discuss. If you plan to contribute an entirely new modeling function please see the guidelines below.
+If you are interested in contributing to development feel free to submit a pull request and/or contact us to discuss. If you plan to contribute an entirely new modeling function please see the list below for some rough guidelines and the [Adding a new model to rstanarm](https://github.com/stan-dev/rstanarm/wiki/Adding-a-new-model-to-rstanarm) page for a step-by-step demonstration of the full process.
 
 
 ### Guidelines for contributing a new modeling function:
