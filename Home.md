@@ -9,7 +9,7 @@ For installation instructions see the [README](https://github.com/stan-dev/rstan
 
 * **Description**
 
-    **rstanarm** estimates pre-compiled regression models using the [**rstan**](https://github.com/stan-dev/rstan) package, which provides the R interface to the [Stan C++ library](https://github.com/stan-dev/stan) for Bayesian estimation. Users specify models via the customary R syntax with a `formula` and `data.frame` plus some additional arguments for priors. [[Continue reading...|Description]]
+    **rstanarm** estimates pre-compiled regression models using the [**rstan**](https://github.com/stan-dev/rstan) package, which provides the R interface to the [Stan C++ library](https://github.com/stan-dev/stan) for Bayesian estimation. Users specify models via the customary R syntax with a `formula` and `data.frame` plus some additional arguments for priors. [[Continue reading...|Package description]]
 
 * **Estimation algorithms**
 
