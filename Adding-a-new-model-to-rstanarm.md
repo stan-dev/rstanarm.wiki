@@ -17,7 +17,7 @@ function (formula, data = parent.frame(), choiceX = NULL, cXnames = NULL,
 Consequently, when I create a stan_mnp.R function in the R/ subdirectory of the **rstanarm** package, I start with
 ```{r}
 stan_mnp <- function(formula, data = parent.frame(), choiceX = NULL, cXnames = NULL, 
-                     base = NULL, ...) # there will be more arguments
+                     base = NULL, trace = TRUE, ...) # there will be more arguments
 ```
 In the **rstanarm** package, we position the `...` to divide the arguments that we adopt from the emulated function from the arguments we add, which often pertain to the priors and cannot be abbreviated when called. In addition, the `...` serves an important purpose because any additional arguments are passed on to the underlying fitting function in the **rstan** package, which is usually `sampling`. For example, the user could request 8 chains by calling `stan_mnp` with `chains = 8` and `chains` will be passed onto `sampling`.
 
@@ -37,6 +37,8 @@ In order to guarantee that the likelihood of the data is the same in `stan_mnp` 
   mf <- eval(mf, parent.frame())
 ```
 At this point the `mf` object is the list documented in the Value section of `help(mnp)` but its `param` element is a matrix with zero rows because I specified `n.draws = 0` in the call to `mnp`. At this point, I can use the `x`, `y`, and other elements of the `mf` list inside `stan_mnp`.
+
+In this case, the Stan program will need the data in a somewhat different format, so further processing is necessary. However, it is good for `x` and `y` to be available in the original format for post-estimation functions.
 
 ## Step 3: Hand-off to a `.fit` workhorse function
 
@@ -60,4 +62,24 @@ At this point, we are ready to write a Stan program for this model, which will d
 5. Try to make the Stan program as general as possible, sacrificing readability if necessary.
 6. Calculate the sample average of the posterior predictive distribution in generated quantities.
 
-## Step 5: Write the rest of this wiki page
+## Step 5: Create a `stanreg` object
+
+The `stan_mnp.fit` function will return an object of S4 class `stanfit` which is defined in the **rstan** package. The `stan_mnp` function needs to take the `stanfit` object and use it to create a `stanreg` object which is an S3 class. This should be similar to the `stanreg` object produced by `stan_glm` and / or similar to the object produced by the emulated function. In particular, it has list elements for ...
+
+## Step 6: Modify the `print` method for a `stanreg` object
+
+There is a `print` method for a `stanreg` object that uses branch logic to customize the output depending on what model-fitting function estimated it. In general, the output of `print.stanreg` should resemble the output when `print` or `summary` is called on an object produced by the emulated function but there can be less or more output. In this case, the `summary` method for an object produced by `MNP::mnp` separates the summary of the coefficients from the summary of the variance-covariance matrix of the errors, so we do the same.
+
+## Step 7: Deal with `predict` and / or `posterior_predict`
+
+## Step 8: Deal with `logLik`
+
+## Step 9: Write documentation
+
+We use the **roxygen2** package, so the documentation is embedded in the .R files. See the [documentation](http://r-pkgs.had.co.nz/man.html) for the **roxygen2** package. If you need to use or create any snippets, they are in the man-roxygen/ subdirectory.
+
+## Step 10: Write a vignette
+
+There are many examples in the vignettes/ subdirectory. We use the html_vignette format for output.
+
+## Step n: Write the rest of this wiki page
