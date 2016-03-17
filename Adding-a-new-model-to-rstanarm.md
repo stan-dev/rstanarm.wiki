@@ -72,7 +72,7 @@ There is a `print` method for a `stanreg` object that uses branch logic to custo
 
 ## Step 7: Deal with `predict` and / or `posterior_predict`
 
-## Step 8: Deal with `logLik`
+## Step 8: Deal with `log_lik` and `loo`
 
 ## Step 9: Write documentation
 
