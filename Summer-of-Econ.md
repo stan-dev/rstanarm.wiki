@@ -1,8 +1,8 @@
 One of the priorities for July of 2016 is to add to econ-related stuff to rstan(arm) prior to our presentations at the AAEA meeting August 2 and the New York Federal Reserve August 12. Much of this would also be useful for the book Jim Savage is writing. Some possibilities include:
 
-## Instrumental Variables and Selection Models
+## Instrumental Variables, Systems of Equations, and Selection Models
 
-We have no code in rstanarm for these yet, but we do have some Stan code from the QMSS class. For an IV model, we want to base the syntax of `stan_ivreg` on that of `ivreg` in the AER package. For selection models, we want to base the syntax of `stan_selection` on that of `selection` in the sampleSelection package. Both of these rely on the Formula package for parsing the models, as do a lot of other econ-related CRAN packages.
+I now have a feature/ivreg branch that starts to implement this for an IV model, where the syntax of `stan_ivreg` on that of `ivreg` in the AER package. For systems of equations, we want to base the syntax on the `systemfit` function in the **systemfit** package. For selection models, we want to base the syntax of `stan_selection` on that of `selection` in the sampleSelection package.
 
 ## Multinomial Probit Models
 
@@ -18,9 +18,9 @@ This is more for the presentation at the New York Federal Reserve than the AAEA 
 
 ## Spatial Econometrics Models
 
-We have virtually no work on this yet, but I don't think it would be too difficult to incorporate a spatial weights matrix into the linear predictors for our existing .stan programs. Presumably, we would base the syntax on that in the spdep package.
+We have virtually no work on this yet, but I don't think it would be too difficult to incorporate a spatial weights matrix into the linear predictors for our existing .stan programs. Presumably, we would base the syntax on that in the **spdep** package.
 
 ## Beta Regression Models
 
-This would be pretty simple and also useful for the mi package. Basically, we need a betareg.stan file that models proportions using R syntax that is similar to that in the `betareg` function of the betareg package. Jasper may have some old code for this.
+This would be pretty simple and also useful for the mi package. Basically, we need a betareg.stan file that models proportions using R syntax that is similar to that in the `betareg` function of the **betareg** package. Jasper may have some old code for this.
 
