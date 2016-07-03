@@ -73,9 +73,13 @@ At this point, we are ready to write a Stan program for this model, which will d
 
 ## Step 5: Create a `stanreg` object
 
-The `stan_ivreg.fit` function will return an object of S4 class `stanfit` which is defined in the **rstan** package. The `stan_ivreg` function needs to take the `stanfit` object and use it to create a `stanreg` object which is an S3 class. This should be similar to the `stanreg` object produced by `stan_glm` and / or similar to the object produced by the emulated function. In particular, it has list elements for ...
+The `stan_ivreg.fit` function will return an object of S4 class `stanfit` which is defined in the **rstan** package. The `stan_ivreg` function needs to take the `stanfit` object and use it to create a `stanreg` object which is an S3 class. This should be similar to the `stanreg` object produced by `stan_glm` and / or similar to the object produced by the emulated function. In particular, its minimal list elements for are documented in `help("stanreg-objects", package = "rstanarm")`.
 
 ## Step 6: Add prior options to the R functions
+
+Go back and add arguments to the main R functions after the `...` that input prior information about the parameters in the .stan program you wrote in Step 4. The ideal here is to have one hyperparameter that either takes a reasonable default value or can easily be required of the user, which conveys some weakly informative prior information. Beyond that you can add more prior options for advanced users. Some priors are already implemented and documented in R/priors.R. 
+
+In the case of `stan_ivreg` and `stan_ivreg.fit` ...
 
 ## Step 7: Modify the `print` method for a `stanreg` object
 
@@ -83,7 +87,11 @@ There is a `print` method for a `stanreg` object that uses branch logic to custo
 
 ## Step 8: Deal with `predict` and / or `posterior_predict`
 
+The `predict` function can be used when the model is estimated by maximum (penalized) likelihood and utilizes the point estimates of the coefficients. The `posterior_predict` method is preferable and is used when the model is estimated by MCMC or ADVI and utilizes all the draws. There is now a `posterior_linpred` function that is exposed but mostly used internally to produce the posterior (not predictive) distribution of the linear predictor, which can then be used to generate the predictive distribution. There are helbe per functions to be written, but it should mostly be clear from the existing R/posterior_predict.R file.
+
 ## Step 9: Deal with `log_lik` and `loo`
+
+The `log_lik` function returns the log-likelihood for _each_ observation, rather than summing them up over the entire dataset. This allows the log-likelihood to be evaluated for `newdata` and with a set of draws from the posterior distribution. In turn, this allows for the Leave-One-Out (LOO) Information Criterion to be evaluated in a memory efficient way. Again, the helper functions in R/loo.R should provide enough guidance as to how to implement this for a new model.
 
 ## Step 10: Reimplement appropriate post-estimation functions
 
@@ -99,10 +107,16 @@ Of these, `anova`, `bread`, `estfun`, and `hatvalues` only make sense in a frequ
 
 ## Step 11: Write documentation
 
-We use the **roxygen2** package, so the documentation is embedded in the .R files. See the [documentation](http://r-pkgs.had.co.nz/man.html) for the **roxygen2** package. If you need to use or create any snippets, they are in the man-roxygen/ subdirectory.
+We use the **roxygen2** package, so the documentation is embedded in the .R files. See the [documentation](http://r-pkgs.had.co.nz/man.html) for the **roxygen2** package. If you need to use or create any snippets, they are in the man-roxygen/ subdirectory. This form of documentation allows you to embed examples, but remember that the examples for each function should execute in five seconds or less. This usually requires that the examples utilize ADVI rather than MCMC or (less preferably) have to be embedded in a `\dontrun` block.
 
-## Step 12: Write a vignette
+## Step 12: Write unit tests
 
-There are many examples in the vignettes/ subdirectory. We use the html_vignette format for output.
+The tests/testthat directory contains unit tests. The test_stan_functions.R file compiles all the user-defined Stan functions in **rstanarm**, so be sure not to duplicate the name of an existing user-defined Stan function, which can be prevented by placing any user-defined Stan functions that are used in multiple Stan programs into inst/chunks/common_functions.stan. Add to test_stan_functions.R to ensure that the user-defined Stan functions you wrote produce the same output as their R counterparts.
+
+You should create another file in tests/testthat called test_foo.R that tests the new functions more holistically. We often try to use optimization and no prior information here in order to compare the results to an existing frequentist R function. However, the results are often more different than one would think. Although it is suboptimal for unit-testing, it is a good idea to combine several things that you expect to pass into a single call in order to conserve time when calling R CMD check.
+
+## Step 13: Write a vignette
+
+There are many examples in the vignettes/ subdirectory. We use the html_vignette format for output. Here we emphasize MCMC almost exclusively. Thus, the unit tests (ideally) involve optimization, the examples (reluctantly) involve ADVI, and the vignettes involve MCMC. There are some child chunks in the vignettes directory that you can include in your vignette.
 
 ## Step n: Write the rest of this wiki page
