@@ -13,6 +13,8 @@ git checkout master
 git checkout -b feature/ivreg
 ```
 
+where the name of the branch depends on the R function you are trying to emulate in Step 1.
+
 ## Step 1: Identify the R function to emulate
 
 The first step is to locate an existing function in R or an R package that you want to emulate in **rstanarm**. In fact, **rstanarm** abides by the principle that the `stan_foo` function should specify the same likelihood of the data as the `foo` function. Moreover, the core arguments of the `foo` function that are necessary to specify the likelihood of the data should be arguments of the `stan_foo` function with the same names, defaults, and ordering. In this example, we want to emulate the `ivreg` function in the **AER** package, whose arguments are
@@ -32,18 +34,20 @@ In the **rstanarm** package, we position the `...` to divide the arguments that 
 
 ## Step 2: Parse the data in exactly the same way as the emulated function
 
-In order to guarantee that the likelihood of the data is the same in `stan_ivreg` as in `AER::ivreg`, it is necessary for `stan_ivreg` to parse the data exactly like `AER::ivreg` does. The easiest way to do so is often to call a minimal version of the emulated function, and this approach is all-but-necessary when the emulated function calls unexported functions to parse the data. Consequently, the first few lines of `stan_ivreg` employ the usual R trick of creating a `model.frame`, changing the symbol name of the function to be evaluated, and `NULL`ifying unnecessary arguments.
+In order to guarantee that the likelihood of the data is the same in `stan_ivreg` as in `AER::ivreg`, it is necessary for `stan_ivreg` to parse the data exactly like `AER::ivreg` does. The easiest way to do so is often to call a minimal version of the emulated function, and this approach is all-but-necessary when the emulated function calls unexported functions to parse the data. Consequently, the first few lines of `stan_ivreg` employ the usual R trick of creating a call, changing the symbol name of the function to be evaluated, and `NULL`ifying unnecessary arguments.
 ```{r}
   mc <- match.call(expand.dots = FALSE)
   mc$model <- mc$y <- mc$x <- TRUE
-  # NULLify any Stan specific arguments now
+  # NULLify any Stan specific arguments in mc now
   mc[[1L]] <- quote(AER::ivreg)
   if (!requireNamespace("AER")) stop("the AER package is needed by 'stan_ivreg'")
   mf <- eval(mc, parent.frame())
 ```
-At this point the `mf` object is the list documented in the Value section of `help(ivreg, package = "AER")`. At this point, I can use the `x`, `y`, and other elements of the `mf` list inside `stan_ivreg`.
+At this point the `mf` object is the list documented in the Value section of `help(ivreg, package = "AER")`, so, I can use the `x`, `y`, and other elements of the `mf` list inside `stan_ivreg`.
 
 In this case, the Stan program will need the data in a somewhat different format, so further processing will be necessary. However, it is good for `x` and `y` to be available in the original format for post-estimation functions.
+
+In the case of `AER::ivreg`, there is a closed-form solution involving matrix algebra only, so it is computationally cheap to call `AER::ivreg`. In some cases, the emulated function will use numerical optimization to find the optimum, in which case it is best to call the emulated function with zero iterations if possible, which was done in the `stan_glmer` function. If so, there is probably some internal function that defines the log-likelihood of the data (perhaps multiplied by -2 or something) that you can refer to when implementing your Stan program in Step 4.
 
 ## Step 3: Hand-off to a `.fit` workhorse function
 
@@ -59,30 +63,45 @@ The `stan_ivreg.fit` function will ultimately call the appropriate fitting funct
 
 At this point, we are ready to write a Stan program for this model, which will define what objects the `stan_ivreg.fit` function will need to pass to the `data` block. Some general rules for writing Stan programs that go into the **rstanarm** package are
 
-1. Put the Stan program into the exec/ subdirectory of the **rstanarm** package and use a .stan extension
+1. Put the Stan program into the exec/ subdirectory of the **rstanarm** package and use a .stan extension. In this case, it is ivreg.stan.
 2. As much as possible, utilize custom functions that are defined in the `functions` block of the Stan function because custom functions can (and must) be tested in R using the `expose_stan_functions` function in the **rstan** package. See below for details on that.
 3. As much as possible, utilize include directives in the Stan program that point to re-usable chunks of Stan syntax, such as `#include 'make_eta.stan'` which forms the linear predictor in a generalized linear model.
 4. If you need to make a new re-usable chunk of Stan syntax, put it under inst/chunks and use a .stan extension.
 5. Try to make the Stan program as general as possible, sacrificing readability if necessary.
-6. Calculate the sample average of the posterior predictive distribution in generated quantities.
+6. Try to make the default priors yield good sampling for all data that could be generated by the model
+7. Calculate the sample average of the posterior predictive distribution in generated quantities.
 
 ## Step 5: Create a `stanreg` object
 
 The `stan_ivreg.fit` function will return an object of S4 class `stanfit` which is defined in the **rstan** package. The `stan_ivreg` function needs to take the `stanfit` object and use it to create a `stanreg` object which is an S3 class. This should be similar to the `stanreg` object produced by `stan_glm` and / or similar to the object produced by the emulated function. In particular, it has list elements for ...
 
-## Step 6: Modify the `print` method for a `stanreg` object
+## Step 6: Add prior options to the R functions
+
+## Step 7: Modify the `print` method for a `stanreg` object
 
 There is a `print` method for a `stanreg` object that uses branch logic to customize the output depending on what model-fitting function estimated it. In general, the output of `print.stanreg` should resemble the output when `print` or `summary` is called on an object produced by the emulated function but there can be less or more output. 
 
-## Step 7: Deal with `predict` and / or `posterior_predict`
+## Step 8: Deal with `predict` and / or `posterior_predict`
 
-## Step 8: Deal with `log_lik` and `loo`
+## Step 9: Deal with `log_lik` and `loo`
 
-## Step 9: Write documentation
+## Step 10: Reimplement appropriate post-estimation functions
+
+The R package that contains the emulated function will often have post-estimation methods that users will be accustomed to calling. Thus, _where appropriate_, those same methods should be reimplemented in the **rstanarm** package. In the case of `AER::ivreg`, candidate methods can be found by executing
+
+```{r}
+methods(class = "ivreg")
+ [1] anova        bread        estfun       hatvalues    model.matrix predict      print       
+ [8] summary      terms        vcov      
+```
+
+Of these, `anova`, `bread`, `estfun`, and `hatvalues` only make sense in a frequentist context where there is no prior information and can probably be ignored for the purposes of **rstanarm**. We have already covered the `predict` and `print` methods. There is already a general `summary.stanreg` method so a customized one is usually not necessary. That leaves `model.matrix` and `terms`, which can be implemented simply by calling the appropriate functions in the **AER** package, and `vcov`, which is calculated by the internal `stanreg` function.
+
+## Step 11: Write documentation
 
 We use the **roxygen2** package, so the documentation is embedded in the .R files. See the [documentation](http://r-pkgs.had.co.nz/man.html) for the **roxygen2** package. If you need to use or create any snippets, they are in the man-roxygen/ subdirectory.
 
-## Step 10: Write a vignette
+## Step 12: Write a vignette
 
 There are many examples in the vignettes/ subdirectory. We use the html_vignette format for output.
 
