@@ -47,7 +47,7 @@ At this point the `mf` object is the list documented in the Value section of `he
 
 In this case, the Stan program will need the data in a somewhat different format, so further processing will be necessary. However, it is good for `x` and `y` to be available in the original format for post-estimation functions.
 
-In the case of `AER::ivreg`, there is a closed-form solution involving matrix algebra only, so it is computationally cheap to call `AER::ivreg`. In some cases, the emulated function will use numerical optimization to find the optimum, in which case it is best to call the emulated function with zero iterations if possible, which was done in the `stan_glmer` function. If so, there is probably some internal function that defines the log-likelihood of the data (perhaps multiplied by -2 or something) that you can refer to when implementing your Stan program in Step 4.
+In the case of `AER::ivreg`, there is a closed-form solution involving matrix algebra only, so it is computationally cheap to call `AER::ivreg`. In some cases, the emulated function will use numerical optimization to find the optimum, in which case it is best to call the emulated function with zero iterations if possible, which was done in the `stan_glmer` function. If so, there is probably some internal function that defines the log-likelihood of the data (perhaps multiplied by -2 or something) that you can refer to when implementing your Stan program in Step 4. However, if you call a function in another package then you need to add that package --- in this case **AER** --- to the `Suggests` section of the `DESCRIPTION` file of **rstanarm**.
 
 ## Step 3: Hand-off to a `.fit` workhorse function
 
