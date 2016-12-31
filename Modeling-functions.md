@@ -42,3 +42,11 @@ stan_polr(...)
 ```
 
 Similar to `polr` in the **MASS** package in that it models an ordinal response but also implies a prior distribution on the unknown outpoints. Can also be used to model binary outcomes (Bernoulli regression), possibly while estimating an unknown exponent governing the probability of success (Scobit model).
+
+### Beta regression models for rates (proportions) 
+
+```{r}
+stan_betareg(...)
+```
+
+Similar to `betareg` in the **betareg** package in that it models an outcome that is a rate (proportion) but, rather than performing maximum likelihood estimation, full Bayesian estimation is performed by default with customizable prior distributions for all parameters.
