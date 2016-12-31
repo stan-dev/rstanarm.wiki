@@ -1,10 +1,10 @@
-* [Student t family](#student-t-family)
-* [Hierarchical shrinkage family](#hierarchical-shrinkage-family)
-* [Dirichlet family](#dirichlet-family)
+* [Location-scale](#location-scale)
+* [Hierarchical shrinkage](#hierarchical-shrinkage)
+* [Dirichlet](#dirichlet)
 * [R2 family](#r2-family)
 * [Covariance matrices](#covariance-matrices)
 
-### Student t family
+### Location-scale
 
 ```{r}
 normal(location = 0, scale)
@@ -18,7 +18,7 @@ If scale is not specified it will default to 10 for the intercept and 2.5 for th
 
 *See also: the vignettes for* `stan_glm`
 
-### Hierarchical shrinkage family
+### Hierarchical shrinkage
 
 ```{r}
 hs(df = 3)
@@ -34,7 +34,7 @@ These hierarchical shrinkage priors have very tall modes and very fat tails. Con
 *See also: [Piironen, J., and Vehtari, A. (2015). Projection predictive variable selection using Stan+R](https://arxiv.org/abs/1508.02502/)*. 
 
 
-### Dirichlet family 
+### Dirichlet 
 
 ```{r}
 dirichlet(concentration = 1)
