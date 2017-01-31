@@ -20,7 +20,7 @@ This is more for the presentation at the New York Federal Reserve than the AAEA 
 
 We have virtually no work on this yet, but I don't think it would be too difficult to incorporate a spatial weights matrix into the linear predictors for our existing .stan programs. Presumably, we would base the syntax on that in the **spdep** package.
 
-## Beta Regression Models
+## ~~Beta Regression Models~~ (Implemented)
 
 This would be pretty simple and also useful for the mi package. Basically, we need a betareg.stan file that models proportions using R syntax that is similar to that in the `betareg` function of the **betareg** package. Jasper may have some old code for this.
 
