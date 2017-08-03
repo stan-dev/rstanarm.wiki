@@ -15,13 +15,6 @@ For installation instructions see the [README](https://github.com/stan-dev/rstan
 
    The modeling functions in the **rstanarm** package take an algorithm argument that can be one `sampling` (Markov Chain Monte Carlo), `meanfield` (Mean-field variational inference), `fullrank` (Full-rank variational inference), or `optimizing` (LBGFS optimization). [[Continue reading...|Estimation algorithms]]
 
-* **Modeling functions**
-
-   [[Overview of modeling functions|Modeling functions]]
-
-* **Prior distributions**
-
-   [[Overview of prior distributions|Prior distributions]]
    
 ### Report bugs or request features
 To report a bug or request a feature please [submit an issue](https://github.com/stan-dev/rstanarm/issues).
