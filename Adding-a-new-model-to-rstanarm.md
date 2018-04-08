@@ -1,3 +1,5 @@
+Update: please see the developer notes at [mc-stan.org/rstanarm/dev-notes/](http://mc-stan.org/rstanarm/dev-notes/index.html) for more recent instructions than those on this page.
+
 # Introduction
 
 Adding a new model to the **rstanarm** package is not difficult, but it is tedious to make all the necessary changes to all the required files that are spread throughout the **rstanarm** package. The following attempts to enumerate all these details, using an instrumental variables model as an example.
