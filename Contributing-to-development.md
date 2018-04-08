@@ -1,1 +1,1 @@
-If you are interested in contributing to __rstanarm__ please see the developer notes at http://mc-stan.org/rstanarm/dev-notes/index.html.
+If you are interested in contributing to __rstanarm__ please see the developer notes at [mc-stan.org/rstanarm/dev-notes/](http://mc-stan.org/rstanarm/dev-notes/index.html).
